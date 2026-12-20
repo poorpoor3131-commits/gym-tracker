@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101512"><meta name="description" content="Личный дневник тренировок и прогресса">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Gym Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1210;--panel:#171f1b;--panel2:#202b25;--line:#344139;--green:#39d98a;--muted:#a3b2a9;--red:#ff795f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f7f4;font:16px system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:680px;margin:auto;padding:16px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px}.brand{font-weight:900;letter-spacing:1px;font-size:23px}.sub{color:var(--muted);font-size:12px}.tabs{display:flex;gap:7px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}.tab{flex:1;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:#dce7df;padding:11px 5px;font-weight:700}.tab.active{background:#173d2b;border-color:var(--green);color:#8df2b9}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.card h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;color:var(--muted);font-size:13px;margin:8px 0 5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0d1511;color:white;font:inherit}button{cursor:pointer;font:inherit}.primary{background:var(--green);color:#062113;border:0;border-radius:12px;padding:13px 15px;font-weight:850;width:100%;margin-top:12px}.secondary{background:var(--panel2);color:white;border:1px solid var(--line);border-radius:10px;padding:9px 12px}.danger{color:#ff9b8a}.muted{color:var(--muted)}.hidden{display:none!important}.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:var(--panel2);border-radius:12px;padding:12px}.stat b{display:block;font-size:25px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.planrow{padding:12px 0;border-bottom:1px solid var(--line)}.planrow:last-child{border:0}.checkline{display:flex;align-items:center;gap:10px}.checkline input{width:22px;height:22px;accent-color:var(--green)}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#29372f;color:#bce9ce}.bar{height:9px;background:#2c3931;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green)}canvas{width:100%;height:220px;display:block}.entry{border-bottom:1px solid var(--line);padding:10px 0}.entry:last-child{border:0}.small{font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}.foot{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 2px}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">GYM TRACKER</div><div class="sub">ТВОЙ ПУТЬ К СИЛЕ</div></div><span class="pill">ANDROID</span></header>
+<nav class="tabs">
+<button class="tab active" data-tab="log">Тренировка</button><button class="tab" data-tab="plan">Программа</button><button class="tab" data-tab="stats">Прогресс</button>
+</nav>
+<section id="log">
+<div class="card"><h2>Записать подход</h2>
+<label>Упражнение</label><input id="exercise" list="exlist" value="Жим лёжа" placeholder="Название упражнения"><datalist id="exlist"><option>Жим лёжа</option><option>Приседания</option><option>Становая тяга</option><option>Жим гантелей</option><option>Тяга штанги</option></datalist>
+<div class="grid"><div><label>Вес, кг</label><input id="weight" type="number" min="0" step="0.5" placeholder="60"></div><div><label>Повторения</label><input id="reps" type="number" min="1" step="1" placeholder="8"></div><div><label>Подходы</label><input id="sets" type="number" min="1" step="1" value="3"></div><div><label>Дата</label><input id="date" type="date"></div></div>
+<label>Заметка (необязательно)</label><input id="note" placeholder="Самочувствие, техника и т. п.">
+<button class="primary" id="add">＋ Сохранить подход</button>
+</div>
+<div class="card"><div class="row"><h2>Последние записи</h2><span class="pill" id="recordCount">0</span></div><div id="recent" class="muted small">Пока нет записей.</div></div>
+</section>
+<section id="plan" class="hidden">
+<div class="card"><h2>8-недельная волновая прогрессия · Жим лёжа</h2><div class="row"><span class="muted small">Выполнение плана</span><b id="percent">0%</b></div><div class="bar" style="margin:9px 0"><i id="progressBar" style="width:0%"></i></div><div class="muted small" id="doneCount">0 из 16 тренировок отмечено</div></div>
+<div class="card"><div id="planRows"></div></div>
+<div class="foot">Отмечай тренировку после выполнения. Плановые значения сохранены по твоему изображению. Отметки можно снять повторным нажатием.</div>
+</section>
+<section id="stats" class="hidden">
+<div class="card"><h2>Прогресс упражнения</h2><label>Упражнение</label><select id="statsExercise"></select><label>Показатель</label><select id="metric"><option value="weight">Рабочий вес (кг)</option><option value="volume">Объём (кг × повторы × подходы)</option><option value="reps">Повторения</option></select><canvas id="chart" width="600" height="260"></canvas><div class="statgrid"><div class="stat"><span class="muted small">Последний результат</span><b id="lastVal">—</b></div><div class="stat"><span class="muted small">Лучший результат</span><b id="bestVal">—</b></div></div></div>
+<div class="card"><h2>Резервная копия</h2><div class="muted small">Экспортируй файл, чтобы сохранить копию истории. Импорт восстановит записи и отметки программы на этом устройстве.</div><div class="actions"><button class="secondary" id="export">Экспорт данных</button><button class="secondary" id="importBtn">Импорт данных</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
+</section>
+<p class="foot">Данные хранятся локально в браузере этого устройства. Не очищай данные сайта, иначе локальная история может быть удалена. Регулярно делай экспорт резервной копии.</p>
+</main>
+<script>
+const plan=[
+[40,"3 × 3",55,"5 × 5"],[42.5,"3 × 3",60,"5 × 4"],[42.5,"3 × 3",62.5,"4 × 4"],[45,"3 × 3",65,"4 × 3"],
+[45,"3 × 3",67.5,"3 × 3"],[45,"3 × 3",70,"3 × 2"],[45,"2 × 2",72.5,"2 × 2"],["Отдых / разминка","", "Тест максимума","72,5–75 × 1"]
+];
+const $=id=>document.getElementById(id);
+let data=JSON.parse(localStorage.getItem("gymTrackerData")||'{"logs":[],"done":[]}');
+function save(){localStorage.setItem("gymTrackerData",JSON.stringify(data))}
+function renderPlan(){
+ let done=data.done.length,pct=Math.round(done/16*100);$("percent").textContent=pct+"%";$("progressBar").style.width=pct+"%";$("doneCount").textContent=done+" из 16 тренировок отмечено";
+ $("planRows").innerHTML=plan.map((p,i)=>{let f=`${i+1}-f`,s=`${i+1}-s`;return `<div class="planrow"><div class="row"><b>Неделя ${i+1}</b><span class="pill">${(data.done.includes(f)?1:0)+(data.done.includes(s)?1:0)}/2</span></div><label class="checkline"><input type="checkbox" data-key="${f}" ${data.done.includes(f)?"checked":""}><span><span style="color:#62e8a4">Пятница · лёгкая</span><br><b>${p[0]}${p[1]?" кг × "+p[1]:""}</b></span></label><label class="checkline"><input type="checkbox" data-key="${s}" ${data.done.includes(s)?"checked":""}><span><span style="color:#ff866d">Воскресенье · тяжёлая</span><br><b>${p[2]}${i===7?"":" кг × "+p[3]}</b></span></label></div>`}).join("");
+ document.querySelectorAll("[data-key]").forEach(el=>el.addEventListener("change",()=>{let k=el.dataset.key;data.done=el.checked?[...data.done,k]:data.done.filter(x=>x!==k);save();renderPlan()}))
+}
+function renderRecent(){ $("recordCount").textContent=data.logs.length;$("recent").innerHTML=data.logs.length?[...data.logs].reverse().slice(0,20).map(x=>`<div class="entry"><div class="row"><b>${esc(x.exercise)}</b><button class="secondary danger" data-del="${x.id}">Удалить</button></div><div class="muted small">${x.date} · ${x.weight} кг × ${x.reps} × ${x.sets} подхода</div>${x.note?`<div class="small">${esc(x.note)}</div>`:""}</div>`).join(""):"Пока нет записей.";
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data.logs=data.logs.filter(x=>x.id!==b.dataset.del);save();renderAll()})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderStats(){
+ let names=[...new Set(data.logs.map(x=>x.exercise))];let sel=$("statsExercise"),old=sel.value;sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join("");if(names.includes(old))sel.value=old;
+ let logs=data.logs.filter(x=>x.exercise===sel.value).sort((a,b)=>a.date.localeCompare(b.date));let m=$("metric").value;let vals=logs.map(x=>m==="weight"?x.weight:m==="reps"?x.reps:x.weight*x.reps*x.sets);
+ $("lastVal").textContent=vals.length?vals.at(-1):"—";$("bestVal").textContent=vals.length?Math.max(...vals):"—";draw(vals,logs.map(x=>x.date),m)
+}
+function draw(vals,dates,m){let c=$("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#344139";ctx.fillStyle="#a3b2a9";ctx.font="14px system-ui";for(let i=0;i<5;i++){let y=20+i*(h-55)/4;ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(w-15,y);ctx.stroke()}if(!vals.length){ctx.fillText("Добавь записи, чтобы увидеть график",70,130);return}let min=Math.min(...vals),max=Math.max(...vals);if(min===max){min-=1;max+=1}let pts=vals.map((v,i)=>[48+(vals.length===1?0:i*(w-75)/(vals.length-1)),20+(max-v)*(h-55)/(max-min)]);ctx.strokeStyle="#39d98a";ctx.lineWidth=4;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke();pts.forEach((p,i)=>{ctx.fillStyle="#39d98a";ctx.beginPath();ctx.arc(p[0],p[1],5,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f3f7f4";ctx.fillText(vals[i],p[0]-10,p[1]-12)});ctx.fillStyle="#a3b2a9";ctx.fillText(dates[0]||"",48,h-8);if(dates.length>1)ctx.fillText(dates.at(-1),w-100,h-8)}
+function renderAll(){renderPlan();renderRecent();renderStats()}
+$("add").onclick=()=>{let exercise=$("exercise").value.trim(),weight=Number($("weight").value),reps=Number($("reps").value),sets=Number($("sets").value),date=$("date").value;if(!exercise||!weight||!reps||!sets||!date||weight<0||reps<1||sets<1){alert("Заполни упражнение, вес, повторения, подходы и дату.");return}data.logs.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),exercise,weight,reps,sets,date,note:$("note").value.trim()});save();$("weight").value="";$("reps").value="";$("note").value="";renderAll()};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["log","plan","stats"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));if(b.dataset.tab==="stats")renderStats()});
+$("statsExercise").onchange=renderStats;$("metric").onchange=renderStats;
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gym-tracker-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.logs)||!Array.isArray(x.done))throw 0;data=x;save();renderAll();alert("Данные импортированы.")}catch{alert("Не удалось прочитать файл резервной копии.")}};
+$("date").value=new Date().toISOString().slice(0,10);renderAll();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js");
+</script></body></html>
